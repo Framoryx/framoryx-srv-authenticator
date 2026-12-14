@@ -1,0 +1,55 @@
+template:
+  version: 0.1.0
+deployment:
+  enabled: false
+  cluster: hml-1
+  namespace: framoryx-hml
+application:
+  name: framoryx-srv-authenticator
+image:
+  repository: 000000000000.dkr.ecr.us-east-1.amazonaws.com/framoryx-srv-authenticator
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+replicaCount: 1
+service:
+  enabled: true
+  port: 8080
+configMap:
+  enabled: true
+  data:
+    SPRING_PROFILES_ACTIVE: hml
+    OPENAPI_ENABLED: "false"
+    CRYPTO_ACTIVE_KEY_ID: v1
+route:
+  enabled: false
+resources:
+  requests:
+    cpu: 200m
+    memory: 384Mi
+  limits:
+    cpu: "1"
+    memory: 768Mi
+probes:
+  startup:
+    tcpSocket:
+      port: 8080
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 60
+  readiness:
+    tcpSocket:
+      port: 8080
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 2
+  targetCPUUtilizationPercentage: 70
+serviceAccount:
+  create: true
+  name: ""
+secretRefs:
+  - name: authenticator-runtime
+secretMounts: []
+terminationGracePeriodSeconds: 30
