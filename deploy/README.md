@@ -21,3 +21,11 @@ A configuração inicial utiliza a versão v1 da chave de criptografia e mantém
 Antes de deployment.enabled=true, publicar uma imagem executável e a versão do chart, atualizar imagem e destino, disponibilizar Secret e PostgreSQL, renderizar os manifests e exercitar os endpoints com dados de teste. O chart referencia Secrets existentes e cria a ServiceAccount sem montagem automática de token. O cadastro da identidade AWS e a distribuição segura dos dados pertencem à plataforma.
 
 A CI de configuração usa o workflow compartilhado da plataforma fixado em uma revisão Git. Ao atualizar o chart, atualize a revisão do workflow e platform-ref juntos. Essa validação também renderiza a configuração ativa em memória, mesmo quando a implantação está desabilitada.
+
+## Limites da validação e fonte arquitetural
+
+O chart `0.1.0` é a versão fixada por este serviço; a evolução do chart usada pelo worker não atualiza este contrato automaticamente. A configuração continua desabilitada até existirem uma imagem executável e um destino validado.
+
+O workflow atual é acionado somente por mudanças em `deploy/config.yaml`, no próprio workflow, ou manualmente. Ele valida valores e renderização; não constrói o JAR ou a imagem, não publica no ECR e não aplica no Argo CD. Não há pipeline de aplicação equivalente à dos serviços de mídia e worker neste repositório.
+
+Não existem manifests próprios de kind nem configuração mTLS de execução para este serviço. Probes TCP e `SPRING_PROFILES_ACTIVE=hml` não comprovam a preparação do ambiente; não há um arquivo de configuração específico desse profile versionado. A [visão de arquitetura](../docs/arquitetura.md) diferencia funcionalidades implementadas, fronteiras ainda sem integração e pendências de operação.
